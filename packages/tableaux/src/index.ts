@@ -20,11 +20,14 @@ export {
   type RuleType,
   type AlphaResult,
   type BetaResult,
+  type GammaResult,
+  type DeltaResult,
   type LiteralResult,
   type RuleResult,
   applyRule,
   isLiteral,
   getRuleName,
+  instantiateQuantifier,
 } from './rules';
 
 // Tableau structure

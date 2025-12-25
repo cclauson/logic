@@ -50,6 +50,27 @@ Output:
                  ×
 ```
 
+### First-Order Logic
+
+The prover supports universal (∀) and existential (∃) quantifiers:
+
+```typescript
+import { parse } from '@ceclauson/logic-core';
+import { prove, printTableau } from '@ceclauson/logic-tableaux';
+
+// Universal instantiation
+prove(parse('(∀x. P(x)) → P(a)')).proved           // true
+
+// Existential generalization
+prove(parse('P(a) → (∃x. P(x))')).proved           // true
+
+// Invalid: existence doesn't imply universality
+prove(parse('(∃x. P(x)) → (∀x. P(x))')).proved     // false
+
+// Multiple instantiations
+prove(parse('(∀x. P(x)) → (P(a) ∧ P(b))')).proved  // true
+```
+
 ### Translate to Natural Deduction
 
 ```typescript
@@ -143,7 +164,9 @@ const result = prove(formula, { theory });
 
 ## Natural Deduction Translators
 
-The library includes multiple translators with different capabilities:
+The library includes multiple translators with different capabilities.
+
+> **Note:** ND translation currently supports propositional logic. FOL translation (∀I, ∀E, ∃I, ∃E) is planned.
 
 | Translator | Description |
 |------------|-------------|
@@ -189,6 +212,10 @@ npm run build
 # Run tests
 npm test
 ```
+
+## TODO
+
+- [ ] **FOL Natural Deduction Translation**: Extend ND translation to handle first-order quantifiers (∀I, ∀E, ∃I, ∃E). The tableau's gamma/delta rule applications should guide the proof structure.
 
 ## License
 

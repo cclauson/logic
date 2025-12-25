@@ -1,6 +1,6 @@
 # @ceclauson/logic-tableaux
 
-Propositional tableaux prover with natural deduction translation.
+First-order logic tableaux prover with natural deduction translation.
 
 ## Installation
 
@@ -34,6 +34,41 @@ const result = satisfiable(formula);
 
 console.log(`Satisfiable: ${result.satisfiable}`);
 // Satisfiable: false
+```
+
+### First-Order Logic
+
+The prover supports universal and existential quantifiers:
+
+```typescript
+import { parse } from '@ceclauson/logic-core';
+import { prove, printTableau } from '@ceclauson/logic-tableaux';
+
+// Universal instantiation
+const f1 = parse('(∀x. P(x)) → P(a)');
+console.log(prove(f1).proved); // true
+
+// Existential generalization
+const f2 = parse('P(a) → (∃x. P(x))');
+console.log(prove(f2).proved); // true
+
+// Invalid: existence doesn't imply universality
+const f3 = parse('(∃x. P(x)) → (∀x. P(x))');
+console.log(prove(f3).proved); // false
+
+// Multiple instantiations
+const f4 = parse('(∀x. P(x)) → (P(a) ∧ P(b))');
+console.log(prove(f4).proved); // true
+```
+
+Example tableau for `(∀x. P(x)) → P(a)`:
+```
+0. F(∀x.P(x) → P(a)) [assumption]
+1. T(∀x.P(x)) [F→: 0]
+2. F(P(a)) [F→: 0]
+3. T(P(a)) [T∀: 1]
+
+Branch 1: CLOSED (2 ✗ 3)
 ```
 
 ### Printing Tableaux
@@ -75,7 +110,9 @@ console.log(printTableauAsciiTree(result.tableau));
 
 ## Natural Deduction Translation
 
-Translate closed tableaux to natural deduction proofs:
+Translate closed tableaux to natural deduction proofs.
+
+> **Note:** ND translation currently supports propositional logic only. FOL support (∀I, ∀E, ∃I, ∃E rules) is planned.
 
 ```typescript
 import { parse } from '@ceclauson/logic-core';
@@ -193,6 +230,18 @@ The prover uses signed formulas (T for true, F for false) and applies:
 | T(A ∨ B) | T(A) | T(B) |
 | T(A → B) | F(A) | T(B) |
 
+**Gamma rules** (universal, can apply multiple times):
+| Signed Formula | Produces |
+|----------------|----------|
+| T(∀x.P(x)) | T(P(t)) for any ground term t |
+| F(∃x.P(x)) | F(P(t)) for any ground term t |
+
+**Delta rules** (existential, apply once with fresh constant):
+| Signed Formula | Produces |
+|----------------|----------|
+| T(∃x.P(x)) | T(P(c)) where c is fresh |
+| F(∀x.P(x)) | F(P(c)) where c is fresh |
+
 ## API Reference
 
 ### Prover
@@ -248,6 +297,14 @@ The prover uses signed formulas (T for true, F for false) and applies:
 | `applyRule(signedFormula)` | Apply tableaux rule |
 | `isLiteral(signedFormula)` | Check if formula is a literal |
 | `getRuleName(signedFormula)` | Get rule name (e.g., "T∧", "F→") |
+| `instantiateQuantifier(result, term)` | Instantiate gamma/delta rule with a term |
+
+## TODO
+
+- [ ] **FOL Natural Deduction Translation**: Extend the ND translator to handle first-order logic. This requires mapping:
+  - Gamma rules (T∀, F∃) → ∀E (universal elimination)
+  - Delta rules (T∃, F∀) → ∃E (existential elimination) with eigenvariable conditions
+  - The tableau structure should guide which terms to use and ensure proper variable freshness
 
 ## License
 
