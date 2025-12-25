@@ -1,0 +1,44 @@
+{
+  "name": "@ceclauson/logic-tableaux",
+  "version": "0.1.0",
+  "description": "Propositional tableaux prover for first-order logic",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node build.js && tsc --emitDeclarationOnly",
+    "clean": "rimraf dist"
+  },
+  "keywords": [
+    "first-order-logic",
+    "tableaux",
+    "prover",
+    "logic",
+    "theorem-prover"
+  ],
+  "author": "ceclauson",
+  "license": "MIT",
+  "dependencies": {
+    "@ceclauson/logic-core": "*",
+    "@ceclauson/ascii-tree": "*"
+  },
+  "devDependencies": {
+    "rimraf": "^6.0.0"
+  }
+}
